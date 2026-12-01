@@ -3,7 +3,9 @@ using UnityEngine;
 public class TrapBehaviour : MonoBehaviour
 {
     [SerializeField]
-    private TrapTargetType trapType;
+    private TrapTargetType trapTargetType;
+    [SerializeField]
+    private TrapType trapType;
 
     private Trap trap;
     private void Awake()
@@ -14,25 +16,63 @@ public class TrapBehaviour : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         var characterMovement = other.GetComponent<IPlayerMovement>();
-        trap.HandleCharacterEntered(characterMovement, trapType);
+        trap.HandleCharacterEntered(characterMovement, trapTargetType, trapType);
     }
 }
 
 public class Trap
 {
-    public void HandleCharacterEntered(IPlayerMovement characterMovement, TrapTargetType trapType)
+    public void HandleCharacterEntered(IPlayerMovement characterMovement, TrapTargetType trapTargetType, TrapType trapType)
     {
-        if (characterMovement.IsPlayer)
+        if (trapType == TrapType.Color)
         {
-            if (trapType == TrapTargetType.Player)
-                characterMovement.Health--;
+            if (characterMovement.IsPlayer)
+            {
+                if (trapTargetType == TrapTargetType.Player)
+                {
+                    characterMovement.colorRed = 1;
+                    characterMovement.colorGreen = 0;
+                    characterMovement.colorBlue = 0;
+                }
+            }
+            else
+            {
+                if (trapTargetType == TrapTargetType.NPC)
+                {
+                    characterMovement.colorRed = 1;
+                    characterMovement.colorGreen = 0;
+                    characterMovement.colorBlue = 0;
+                }
+            }
         }
-        else
+        else if (trapType == TrapType.Damage)
         {
-            if (trapType == TrapTargetType.NPC)
-                characterMovement.Health--;
+            if (characterMovement.IsPlayer)
+            {
+                if (trapTargetType == TrapTargetType.Player)
+                    characterMovement.Health--;
+            }
+            else
+            {
+                if (trapTargetType == TrapTargetType.NPC)
+                    characterMovement.Health--;
+            }
+        }
+        if (trapType == TrapType.Jump)
+        {
+            if (characterMovement.IsPlayer)
+            {
+                if (trapTargetType == TrapTargetType.Player)
+                    characterMovement.playerPush++;
+            }
+            else
+            {
+                if (trapTargetType == TrapTargetType.NPC)
+                    characterMovement.playerPush++;
+            }
         }
     }
 }
 
 public enum TrapTargetType { Player, NPC }
+public enum TrapType { Color, Damage, Jump}
